@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: chusss-backend
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: chusss-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "1440"
+      - key: CORS_ORIGINS
+        value: "*"
+
+databases:
+  - name: chusss-db
+    plan: free
+    databaseName: chusss
+    user: chusss

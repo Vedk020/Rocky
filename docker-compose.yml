@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-chusss}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chusss_password}
+      POSTGRES_DB: ${POSTGRES_DB:-chusss}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-chusss} -d ${POSTGRES_DB:-chusss}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-chusss}:${POSTGRES_PASSWORD:-chusss_password}@db:5432/${POSTGRES_DB:-chusss}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-in-production-secret-key}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
